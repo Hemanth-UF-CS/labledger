@@ -62,3 +62,9 @@ npm run build:field
 
 The frontend GitHub Actions workflow runs both builds on changes to the frontend
 or Render configuration. The commands include TypeScript checking.
+
+## Telemetry WebSocket checks
+
+From `backend/`, after installing its requirements, run
+`python -m unittest discover -s tests -v`. The tests cover subscription,
+heartbeat frames during telemetry, and disconnect cleanup without a database.
