@@ -40,7 +40,7 @@ services:
         destination: /index.html
     envVars:
       - key: NODE_VERSION
-        value: 20.17.0
+        value: 22.23.5
       - key: VITE_API_URL
         value: https://labledger-api-h8zu.onrender.com
 
@@ -56,7 +56,7 @@ services:
         destination: /index.html
     envVars:
       - key: NODE_VERSION
-        value: 20.17.0
+        value: 22.23.5
       - key: VITE_API_URL
         value: https://labledger-api-h8zu.onrender.com
       - key: VITE_REGISTRY_URL

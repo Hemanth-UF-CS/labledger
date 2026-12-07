@@ -46,3 +46,19 @@ VITE_API_URL=http://127.0.0.1:8000 npm run dev:field        # :5174
 ```
 
 API reference: `/docs` on the backend.
+
+
+## Frontend verification
+
+Use the Node.js 22 version in `render.yaml` for local development. Both static
+sites use Vite 7, which requires Node.js 20.19+ in the 20 series or 22.12+.
+
+```bash
+cd frontend
+npm ci
+npm run build:registry
+npm run build:field
+```
+
+The frontend GitHub Actions workflow runs both builds on changes to the frontend
+or Render configuration. The commands include TypeScript checking.
