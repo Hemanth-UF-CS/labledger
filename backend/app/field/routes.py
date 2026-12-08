@@ -211,13 +211,23 @@ async def ws(socket: WebSocket):
     client = hub.add()
 
     async def reader():
-        # {"subscribe": ["reading", "prediction"]} narrows the channels for this client
+        # A subscription narrows the live channels for this client.
         while True:
-            msg = json.loads(await socket.receive_text())
-            if "subscribe" in msg:
-                client.channels = set(msg["subscribe"]) & CHANNELS
+            text = await socket.receive_text()
+            try:
+                msg = json.loads(text)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(msg, dict):
+                continue
+            subscription = msg.get("subscribe")
+            if isinstance(subscription, list):
+                client.channels = {
+                    channel for channel in subscription
+                    if isinstance(channel, str) and channel in CHANNELS
+                }
             elif msg.get("type") == "ping":
-                await socket.send_text(json.dumps({"channel": "pong", "data": {}}))
+                client.offer(json.dumps({"channel": "pong", "data": {}}))
 
     async def writer():
         while True:
@@ -225,10 +235,16 @@ async def ws(socket: WebSocket):
 
     tasks = [asyncio.create_task(reader()), asyncio.create_task(writer())]
     try:
-        await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
-    except WebSocketDisconnect:
-        pass
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            try:
+                task.result()
+            except (WebSocketDisconnect, OSError):
+                pass
     finally:
-        for t in tasks:
-            t.cancel()
-        hub.remove(client)
+        for task in tasks:
+            task.cancel()
+        try:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        finally:
+            hub.remove(client)
